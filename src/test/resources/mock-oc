@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+printf '%s\n' "$*" >> calls.log
+case "$*" in
+  "config view "*) echo https://api.example.org:6443 ;;
+  "login --web https://api.example.org:6443 --auto-open-browser=false") echo "Mock-Login" ;;
+  "logout") echo "Mock-Logout" ;;
+  *api-resources*) printf 'networkpolicies.networking.k8s.io\nconfigmaps\n' ;;
+  *"get configmaps "*)
+    if [ -f invalid-json ]; then echo '{'; exit 0; fi
+    if [ -f denied ]; then exit 1; fi
+    if [ -f changed ]; then value=changed; else value=initial; fi
+    printf '{"items":[{"kind":"ConfigMap","apiVersion":"v1","metadata":{"name":"settings","namespace":"demo"},"data":{"setting":"%s"}}]}' "$value"
+    ;;
+  *"get networkpolicies.networking.k8s.io "*) echo '{"items":[]}' ;;
+  *) exit 44 ;;
+esac

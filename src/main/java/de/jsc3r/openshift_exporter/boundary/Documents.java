@@ -21,6 +21,8 @@ final class Documents {
                             .disable(YAMLGenerator.Feature.WRITE_DOC_START_MARKER)
                             .disable(YAMLGenerator.Feature.SPLIT_LINES)
                             .enable(YAMLGenerator.Feature.LITERAL_BLOCK_STYLE)
+                            .enable(YAMLGenerator.Feature.MINIMIZE_QUOTES)
+                            .enable(YAMLGenerator.Feature.ALWAYS_QUOTE_NUMBERS_AS_STRINGS)
                             .build());
 
     static void write(Path path, List<ObjectNode> docs) throws Exception {

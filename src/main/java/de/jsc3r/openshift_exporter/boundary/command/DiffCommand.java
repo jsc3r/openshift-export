@@ -12,25 +12,25 @@ public record DiffCommand(ToIntFunction<String[]> compare) implements ShellComma
 
     @Override
     public String usage() {
-        return "diff [-c KONTEXT] [-p PROJEKT]";
+        return "diff [-c CONTEXT] [-p PROJECT]";
     }
 
     @Override
     public String example() {
-        return "diff -c mein-kontext";
+        return "diff -c my-context";
     }
 
     @Override
     public String description() {
-        return "Vergleicht ./export/manifest per oc get mit dem Cluster.";
+        return "Compares ./export/manifest with the cluster using oc get.";
     }
 
     @Override
     public void help(PrintWriter out) {
         ShellCommand.super.help(out);
-        out.println("  -c, --context   Kontext für den Vergleich (Standard: aktiver Kontext)");
-        out.println("  -p, --project   Erwartetes Projekt. Muss zum Export passen.");
-        out.println("Zeigt Feldpfade ohne Werte. Fehlende Leserechte werden separat gemeldet.");
+        out.println("  -c, --context   Context for the comparison (default: active context)");
+        out.println("  -p, --project   Expected project. Must match the export.");
+        out.println("Shows field paths without values. Missing read permissions are reported separately.");
     }
 
     @Override

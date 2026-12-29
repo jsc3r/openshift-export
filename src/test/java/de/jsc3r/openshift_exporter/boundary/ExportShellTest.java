@@ -54,7 +54,7 @@ class ExportShellTest {
                         List.of("oc", "projects")),
                 commands);
         assertEquals(List.of(List.of("-p", "demo")), exports);
-        assertTrue(output.toString().contains("Anmeldung erfolgreich"));
+        assertTrue(output.toString().contains("Login successful"));
     }
 
     @Test
@@ -62,7 +62,7 @@ class ExportShellTest {
         run(1, "login https://api.example.org", "contexts", "help");
         assertEquals("https://api.example.org", commands.getFirst().get(3));
         assertEquals(List.of("oc", "config", "get-contexts"), commands.getLast());
-        assertTrue(output.toString().contains("Anmeldung fehlgeschlagen"));
+        assertTrue(output.toString().contains("Login failed"));
         assertTrue(output.toString().contains("export -p"));
     }
 
@@ -126,7 +126,7 @@ class ExportShellTest {
                     List.of("help " + command, command + " --help", command + " -h")) {
                 output.getBuffer().setLength(0);
                 run(0, request);
-                assertTrue(output.toString().contains("Aufruf: " + command), request);
+                assertTrue(output.toString().contains("Usage: " + command), request);
             }
         }
         assertTrue(commands.isEmpty());
@@ -137,22 +137,22 @@ class ExportShellTest {
     void logoutOnlyEndsTheOpenShiftSession() throws Exception {
         run(0, "logout", "whoami", "exit", "logout");
         assertEquals(List.of(List.of("oc", "logout"), List.of("oc", "whoami")), commands);
-        assertTrue(output.toString().contains("Abmeldung erfolgreich"));
+        assertTrue(output.toString().contains("Logout successful"));
     }
 
     @Test
     void invalidLogoutArgumentsNeverEndTheSession() throws Exception {
         run(0, "logout --all", "exit");
         assertTrue(commands.isEmpty());
-        assertTrue(output.toString().contains("Aufruf: logout"));
+        assertTrue(output.toString().contains("Usage: logout"));
     }
 
     @Test
     void failedLogoutLeavesTheShellOpen() throws Exception {
         run(1, "logout", "help");
         assertEquals(List.of(List.of("oc", "logout")), commands);
-        assertTrue(output.toString().contains("Abmeldung fehlgeschlagen"));
-        assertTrue(output.toString().contains("help [BEFEHL]"));
+        assertTrue(output.toString().contains("Logout failed"));
+        assertTrue(output.toString().contains("help [COMMAND]"));
     }
 
     @Test
@@ -170,7 +170,7 @@ class ExportShellTest {
                 "login https://api.example.org:0",
                 "login https://api.example.org:65536");
         assertTrue(commands.isEmpty());
-        assertTrue(output.toString().contains("HTTPS-Adresse"));
+        assertTrue(output.toString().contains("HTTPS address"));
     }
 
     @Test
@@ -188,9 +188,9 @@ class ExportShellTest {
                         },
                         _ -> 1);
         assertEquals(0, shell.runSession());
-        assertTrue(output.toString().contains("Kein API-Server"));
-        assertTrue(output.toString().contains("oc konnte nicht gestartet werden"));
-        assertTrue(output.toString().contains("Export nicht abgeschlossen"));
+        assertTrue(output.toString().contains("No API server"));
+        assertTrue(output.toString().contains("oc could not be started"));
+        assertTrue(output.toString().contains("Export not completed"));
     }
 
     @Test
@@ -205,7 +205,7 @@ class ExportShellTest {
                         () -> server,
                         _ -> 0);
         assertEquals(1, shell.runSession());
-        assertTrue(output.toString().contains("Eingabe konnte nicht gelesen werden"));
+        assertTrue(output.toString().contains("Unable to read input"));
     }
 
     @Test

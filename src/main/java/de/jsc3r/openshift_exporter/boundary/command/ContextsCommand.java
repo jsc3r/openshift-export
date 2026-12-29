@@ -10,7 +10,7 @@ public record ContextsCommand(OcExecutor oc) implements ShellCommand {
 
     @Override
     public String description() {
-        return "Listet Kontexte auf und markiert den aktiven Kontext.";
+        return "Lists contexts and marks the active context.";
     }
 
     @Override

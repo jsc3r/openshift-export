@@ -13,31 +13,31 @@ public record ExportCommand(ToIntFunction<String[]> export, PrintWriter output)
 
     @Override
     public String usage() {
-        return "export -p PROJEKT [-c KONTEXT]";
+        return "export -p PROJECT [-c CONTEXT]";
     }
 
     @Override
     public String example() {
-        return "export --project mein-projekt --context mein-kontext";
+        return "export --project my-project --context my-context";
     }
 
     @Override
     public String description() {
-        return "Exportiert und prüft Manifeste unter ./export/manifest. Ein bestehender Export"
-                   + " bleibt erhalten.";
+        return "Exports and verifies manifests under ./export/manifest. An existing export"
+                   + " is preserved.";
     }
 
     @Override
     public void help(PrintWriter out) {
         ShellCommand.super.help(out);
-        out.println("  -p, --project   OpenShift-Projekt (erforderlich)");
-        out.println("  -c, --context   Kontext für diesen Export (Standard: aktiver Kontext)");
+        out.println("  -p, --project   OpenShift project (required)");
+        out.println("  -c, --context   Context for this export (default: active context)");
     }
 
     @Override
     public Result execute(List<String> args) {
         if (export.applyAsInt(args.toArray(String[]::new)) != 0)
-            output.println("Export nicht abgeschlossen. Hilfe: export --help");
+            output.println("Export not completed. Help: export --help");
         return Result.CONTINUE;
     }
 }

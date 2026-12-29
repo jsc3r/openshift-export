@@ -10,7 +10,7 @@ public record ProjectCommand(OcExecutor oc) implements ShellCommand {
 
     @Override
     public String description() {
-        return "Zeigt das aktuelle Projekt.";
+        return "Shows the current project.";
     }
 
     @Override

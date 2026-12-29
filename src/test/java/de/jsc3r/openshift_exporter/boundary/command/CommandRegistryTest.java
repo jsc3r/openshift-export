@@ -39,7 +39,7 @@ class CommandRegistryTest {
         registry.execute("help");
         assertTrue(text.toString().contains(custom.description()));
         registry.execute("s --help");
-        assertTrue(text.toString().contains("Aufruf: sample"));
+        assertTrue(text.toString().contains("Usage: sample"));
         assertTrue(received.isEmpty());
         registry.execute(" s   one  two ");
         assertEquals(List.of("one", "two"), received);

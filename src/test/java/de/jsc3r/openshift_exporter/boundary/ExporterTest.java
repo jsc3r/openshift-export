@@ -198,7 +198,7 @@ class ExporterTest {
         } finally {
             System.setErr(original);
         }
-        assertTrue(warnings.toString().contains("Warnung: CA-Secret demo/root-ca"));
+        assertTrue(warnings.toString().contains("Warning: CA secret demo/root-ca"));
         var shared = tmp.resolve("export/manifest/_shared");
         assertFalse(Files.exists(shared.resolve("ca-bundle.yaml")));
         var connection = Documents.YAML.readTree(shared.resolve("vaultconnection.yaml").toFile());

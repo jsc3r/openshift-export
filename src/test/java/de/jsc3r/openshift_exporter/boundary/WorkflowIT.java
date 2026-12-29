@@ -22,7 +22,7 @@ class WorkflowIT {
         assertTrue(mock.toFile().setExecutable(true));
     }
 
-    // Die gepackte JAR läuft in einem eigenen Prozess. Dieselbe Messung erfasst auch diesen Code.
+    // The packaged JAR runs in a separate process. The same coverage measurement includes this code.
     private String run(int status, String input, String... args) throws Exception {
         var cmd = new ArrayList<String>();
         cmd.add(Path.of(System.getProperty("java.home"), "bin", "java").toString());
@@ -58,7 +58,7 @@ class WorkflowIT {
     void loginExportDiffAndLogout() throws Exception {
         var output = run(0, "login\nexport -p demo\ndiff\nlogout\nexit\n");
         assertTrue(output.contains("Mock-Login"), output);
-        assertTrue(output.contains("Gleich: 1"), output);
+        assertTrue(output.contains("Equal: 1"), output);
         assertTrue(output.contains("Mock-Logout"), output);
         assertTrue(Files.exists(work.resolve("export/manifest/_shared/configmap.yaml")));
         assertFalse(Files.readString(work.resolve("calls.log")).contains("apply"));
@@ -66,23 +66,23 @@ class WorkflowIT {
 
     @Test
     void directCallsReportChangesAndIncompleteReads() throws Exception {
-        assertTrue(run(0, "", "-p", "demo", "-c", "dev").contains("1 Ressourcen"));
+        assertTrue(run(0, "", "-p", "demo", "-c", "dev").contains("1 resource(s)"));
         Files.createFile(work.resolve("changed"));
         assertTrue(run(1, "", "diff", "--context", "dev").contains("/data/setting"));
         Files.createFile(work.resolve("denied"));
-        assertTrue(run(2, "", "diff").contains("NICHT GEPRÜFT"));
-        assertTrue(run(2, "", "diff", "-c", " ").contains("Leerer Kontext"));
+        assertTrue(run(2, "", "diff").contains("NOT CHECKED"));
+        assertTrue(run(2, "", "diff", "-c", " ").contains("Empty context"));
     }
 
     @Test
     void invalidResponsesAndAbsentExport() throws Exception {
-        assertTrue(run(2, "", "diff").contains("Kein Export"));
+        assertTrue(run(2, "", "diff").contains("No export"));
         Files.createFile(work.resolve("invalid-json"));
-        assertTrue(run(1, "", "-p", "demo").contains("Export fehlgeschlagen"));
+        assertTrue(run(1, "", "-p", "demo").contains("Export failed"));
         assertFalse(Files.exists(work.resolve("export")));
         Files.delete(work.resolve("invalid-json"));
         run(0, "", "-p", "demo");
         Files.createFile(work.resolve("invalid-json"));
-        assertTrue(run(2, "", "diff").contains("Vergleich fehlgeschlagen"));
+        assertTrue(run(2, "", "diff").contains("Comparison failed"));
     }
 }

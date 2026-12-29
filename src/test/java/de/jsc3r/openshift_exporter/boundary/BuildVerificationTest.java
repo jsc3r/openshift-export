@@ -32,7 +32,7 @@ class BuildVerificationTest {
                 assertThrows(
                         IllegalStateException.class,
                         () -> Documents.verify(Documents.build(directory), "demo", expected));
-        assertEquals("Im Build fehlt " + config.id(), missing.getMessage());
+        assertEquals("Missing from build: " + config.id(), missing.getMessage());
     }
 
     @Test

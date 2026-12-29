@@ -11,14 +11,14 @@ public record LogoutCommand(OcExecutor oc, PrintWriter output) implements ShellC
 
     @Override
     public String description() {
-        return "Meldet dich im aktiven OpenShift-Kontext ab. Die Shell bleibt geöffnet.";
+        return "Logs out of the active OpenShift context. The shell remains open.";
     }
 
     @Override
     public Result execute(List<String> args) throws InterruptedException {
         if (!args.isEmpty()) return Result.USAGE;
-        if (oc.invoke(List.of("oc", "logout"))) output.println("Abmeldung erfolgreich.");
-        else output.println("Abmeldung fehlgeschlagen. Prüfe den Anmeldestatus mit whoami.");
+        if (oc.invoke(List.of("oc", "logout"))) output.println("Logout successful.");
+        else output.println("Logout failed. Check the login status with whoami.");
         return Result.CONTINUE;
     }
 }

@@ -76,7 +76,7 @@ final class ManifestCleaner {
                     if (spec.get("tls") instanceof ObjectNode tls) {
                         if (annotations.has(CERT_REF)) tls.remove(List.of("certificate", "key"));
                         else if (tls.hasNonNull("key"))
-                            warning.accept("Warnung: privater TLS-Schlüssel in " + raw.id());
+                            warning.accept("Warning: private TLS key in " + raw.id());
                     }
                 }
                 case "Deployment", "CronJob" -> {

@@ -15,7 +15,7 @@ public record WhoAmICommand(OcExecutor oc) implements ShellCommand {
 
     @Override
     public String description() {
-        return "Zeigt den Benutzer oder mit --show-server die API-Adresse.";
+        return "Shows the current user, or the API address with --show-server.";
     }
 
     @Override

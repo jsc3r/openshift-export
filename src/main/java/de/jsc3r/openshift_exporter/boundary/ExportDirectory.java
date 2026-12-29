@@ -33,19 +33,19 @@ final class ExportDirectory {
     void export(Path directory, Source source) throws Exception {
         Path output = directory.resolve("export");
         if (Files.exists(output, LinkOption.NOFOLLOW_LINKS))
-            throw new IllegalStateException("Ziel existiert bereits: " + output);
+            throw new IllegalStateException("Target already exists: " + output);
         var plan = new ManifestExporter(project, System.err::println).plan(source.load());
         Path tmp = Files.createTempDirectory(directory, ".oc-export-");
         try {
             for (var file : plan.files().entrySet()) {
                 Documents.write(tmp.resolve(file.getKey()), file.getValue());
             }
-            System.out.println("Prüfe Kustomize-Build …");
+            System.out.println("Verifying Kustomize build …");
             Documents.verify(kustomize.build(tmp.resolve("manifest")), project, plan.expected());
             Files.move(tmp, output);
             System.out.println(
                     plan.expected().size()
-                            + " Ressourcen geprüft und exportiert nach "
+                            + " resource(s) verified and exported to "
                             + output.resolve("manifest"));
         } finally {
             if (Files.exists(tmp)) {

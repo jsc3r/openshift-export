@@ -84,7 +84,7 @@ class SecretPolicyTest {
         assertEquals(live.meta(), local.meta());
         assertEquals(0, compare(local, live).exitCode());
         var invalid = compare(local, bundle("sensitive"));
-        assertEquals(List.of("/data (kein gültiges CA-Bundle)"), invalid.changed().get(local.id()));
+        assertEquals(List.of("/data (invalid CA bundle)"), invalid.changed().get(local.id()));
     }
 
     @Test

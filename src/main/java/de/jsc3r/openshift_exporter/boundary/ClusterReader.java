@@ -45,14 +45,14 @@ final class ClusterReader {
                 group.getValue().forEach(r -> unknown.add(r.id()));
                 continue;
             }
-            // Abhängigkeiten und CA-Secrets nur namentlich abrufen, wie beim Export.
+            // Fetch dependencies and CA secrets by name only, as during export.
             if (OpenShiftClient.TYPES.contains(api) && !api.equals("secrets")) {
                 try {
                     live.putAll(readList(api, group.getKey(), local.keySet()));
                     continue;
                 } catch (IllegalStateException unavailable) {
                     System.err.println(
-                            "Liste nicht abrufbar: " + api + ". Prüfe nur exportierte Namen.");
+                            "Unable to list: " + api + ". Checking exported names only.");
                 }
             }
             for (var item : group.getValue()) {
@@ -66,14 +66,14 @@ final class ClusterReader {
         return new ClusterSnapshot(live, unknown);
     }
 
-    // Erst vollständig validierte Listen übernehmen, sonst nur die einzelnen Namen prüfen.
+    // Only use fully validated lists; otherwise, check individual names.
     private Map<String, Resource> readList(String api, String kind, Set<String> desired)
             throws Exception {
         var items =
                 Documents.JSON
                         .readTree(client.oc("get", api, "-n", project, "-o", "json"))
                         .path("items");
-        if (!items.isArray()) throw new IllegalStateException("Ungültige Liste: " + api);
+        if (!items.isArray()) throw new IllegalStateException("Invalid list: " + api);
         var result = new HashMap<String, Resource>();
         for (var node : items) {
             var resource = checked((ObjectNode) node, kind);
@@ -94,10 +94,10 @@ final class ClusterReader {
                         "--ignore-not-found=true",
                         "-o",
                         "json");
-        // Nur ein erfolgreicher Aufruf ohne Objekt bedeutet "fehlt".
+        // Only a successful request returning no object means "missing".
         if (data.length == 0) return Optional.empty();
         var resource = checked(Documents.JSON.readValue(data, ObjectNode.class), item.kind());
-        if (!resource.id().equals(item.id())) throw new IllegalStateException("Falsche Ressource");
+        if (!resource.id().equals(item.id())) throw new IllegalStateException("Wrong resource");
         return Optional.of(resource);
     }
 
@@ -105,7 +105,7 @@ final class ClusterReader {
         var resource = new Resource(doc);
         if (!kind.equals(resource.kind())
                 || !project.equals(resource.meta().path("namespace").asText()))
-            throw new IllegalStateException("Unerwartete Antwort für " + kind);
+            throw new IllegalStateException("Unexpected response for " + kind);
         return resource;
     }
 }

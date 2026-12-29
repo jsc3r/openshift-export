@@ -20,17 +20,17 @@ final class Commands {
             process =
                     new ProcessBuilder(args).redirectError(ProcessBuilder.Redirect.DISCARD).start();
         } catch (IOException e) {
-            throw new IllegalStateException(args.getFirst() + " konnte nicht gestartet werden.", e);
+            throw new IllegalStateException(args.getFirst() + " could not be started.", e);
         }
         try {
             process.getOutputStream().close();
             var reader = new FutureTask<>(() -> process.getInputStream().readAllBytes());
             Thread.startVirtualThread(reader);
             if (!process.waitFor(timeout.toMillis(), TimeUnit.MILLISECONDS))
-                throw new IllegalStateException("Zeitüberschreitung bei " + operation);
+                throw new IllegalStateException("Timeout while running " + operation);
             if (process.exitValue() != 0)
                 throw new IllegalStateException(
-                        operation + " fehlgeschlagen (Exit " + process.exitValue() + ").");
+                        operation + " failed (exit code " + process.exitValue() + ").");
             return reader.get(10, TimeUnit.SECONDS);
         } finally {
             if (process.isAlive()) process.destroyForcibly();

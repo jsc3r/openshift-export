@@ -69,7 +69,7 @@ final class SecretPolicy {
                 || raw.has("data") && raw.has("stringData")
                 || field.size() != 1
                 || !field.path("ca.crt").isTextual())
-            throw new IllegalStateException("CA-Secret darf nur ca.crt enthalten.");
+            throw new IllegalStateException("CA secret must contain only ca.crt.");
         var value = field.get("ca.crt").asText();
         byte[] bytes =
                 raw.has("data")
@@ -77,14 +77,14 @@ final class SecretPolicy {
                         : value.getBytes(StandardCharsets.UTF_8);
         var matcher = CERTIFICATE.matcher(new String(bytes, StandardCharsets.US_ASCII));
         if (!matcher.find() || !matcher.replaceAll("").isBlank())
-            throw new IllegalStateException("Kein reines PEM-Zertifikatsbundle.");
+            throw new IllegalStateException("Not a pure PEM certificate bundle.");
         matcher.reset();
         var factory = CertificateFactory.getInstance("X.509");
         while (matcher.find()) {
             var der = Base64.getMimeDecoder().decode(matcher.group(1));
             var cert = factory.generateCertificate(new ByteArrayInputStream(der));
             if (!Arrays.equals(der, cert.getEncoded()))
-                throw new IllegalStateException("Ungültiges Zertifikat.");
+                throw new IllegalStateException("Invalid certificate.");
         }
         var doc = secret(r);
         String sync = "argocd.argoproj.io/sync-options";

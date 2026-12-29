@@ -10,7 +10,7 @@ public record ProjectsCommand(OcExecutor oc) implements ShellCommand {
 
     @Override
     public String description() {
-        return "Listet die verfügbaren OpenShift-Projekte auf.";
+        return "Lists available OpenShift projects.";
     }
 
     @Override

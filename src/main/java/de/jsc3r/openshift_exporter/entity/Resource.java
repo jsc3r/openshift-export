@@ -33,7 +33,7 @@ public record Resource(ObjectNode body) {
 
     public static String safe(String value) {
         if (!value.matches("[A-Za-z0-9_][A-Za-z0-9_.-]*"))
-            throw new IllegalStateException("Ungültiger Ressourcen- oder Verzeichnisname.");
+            throw new IllegalStateException("Invalid resource or directory name.");
         return value;
     }
 

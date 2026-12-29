@@ -11,27 +11,27 @@ import java.util.concurrent.Callable;
 @Command(
         name = "oc-export",
         description =
-                "Ohne Argumente startet die Shell. Mit -p exportierst du direkt nach ./export."
-                        + " Vergleich: diff --help")
+                "Start the shell without arguments. Use -p to export directly to ./export."
+                        + " Comparison: diff --help")
 public final class ExportApplication implements Callable<Integer> {
 
     @Option(
             names = {"-p", "--project"},
             required = true,
             paramLabel = "PROJECT",
-            description = "OpenShift-Projekt")
+            description = "OpenShift project")
     String project;
 
     @Option(
             names = {"-c", "--context"},
             paramLabel = "CONTEXT",
-            description = "Kontext für den Export (Standard: aktiver Kontext)")
+            description = "Context for the export (default: active context)")
     String context;
 
     @Option(
             names = {"-h", "--help"},
             usageHelp = true,
-            description = "Hilfe anzeigen")
+            description = "Show help")
     boolean help;
 
     public static void main(String[] args) {
@@ -59,7 +59,7 @@ public final class ExportApplication implements Callable<Integer> {
     @Override
     public Integer call() throws Exception {
         if (!CliSupport.validProject(project) || context != null && context.isBlank())
-            throw new IllegalStateException("Projekt oder Kontext ungültig.");
+            throw new IllegalStateException("Invalid project or context.");
         Path cwd = Path.of("").toAbsolutePath();
         var client = new OpenShiftClient(project, context);
         var exporter = new ExportDirectory(project);

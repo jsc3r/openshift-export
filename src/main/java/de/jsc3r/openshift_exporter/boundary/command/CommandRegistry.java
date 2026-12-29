@@ -22,7 +22,7 @@ public final class CommandRegistry {
 
     private void bind(String name, ShellCommand command) {
         if (commands.putIfAbsent(name, command) != null)
-            throw new IllegalArgumentException("Befehlsname bereits vergeben: " + name);
+            throw new IllegalArgumentException("Command name already in use: " + name);
     }
 
     List<ShellCommand> entries() {
@@ -32,7 +32,7 @@ public final class CommandRegistry {
     void help(String name) {
         var command = commands.get(name);
         if (command == null)
-            output.println("Unbekannter Befehl. Mit help zeigst du die Befehle an.");
+            output.println("Unknown command. Use help to list available commands.");
         else command.help(output);
     }
 

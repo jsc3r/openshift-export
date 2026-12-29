@@ -24,7 +24,7 @@ public record LoginCommand(OcExecutor oc, ActiveServer activeServer, PrintWriter
 
     @Override
     public String description() {
-        return "Browser-Anmeldung an der HTTPS-API. Ohne URL gilt der aktive Kontext.";
+        return "Browser login to the HTTPS API. Without a URL, the active context is used.";
     }
 
     @Override
@@ -45,7 +45,7 @@ public record LoginCommand(OcExecutor oc, ActiveServer activeServer, PrintWriter
         }
         if (server.isBlank()) {
             output.println(
-                    "Kein API-Server im aktiven Kontext gefunden. Nutze login"
+                    "No API server found in the active context. Use login"
                         + " https://api.example.org:6443");
             return Result.CONTINUE;
         }
@@ -62,17 +62,17 @@ public record LoginCommand(OcExecutor oc, ActiveServer activeServer, PrintWriter
             server = uri.toASCIIString().replaceFirst("/$", "");
         } catch (IllegalArgumentException e) {
             output.println(
-                    "Bitte die HTTPS-Adresse der OpenShift-API angeben, z. B."
+                    "Specify the HTTPS address of the OpenShift API, for example:"
                         + " https://api.example.org:6443");
             return Result.CONTINUE;
         }
-        output.println("Öffne den folgenden Link im Browser auf diesem Rechner.");
-        output.println("Die Shell wartet, bis die Anmeldung abgeschlossen ist.");
+        output.println("Open the following link in a browser on this computer.");
+        output.println("The shell waits for the login to complete.");
         if (oc.invoke(List.of("oc", "login", "--web", server, "--auto-open-browser=false")))
-            output.println("Anmeldung erfolgreich. Projekte mit projects anzeigen.");
+            output.println("Login successful. Use projects to list projects.");
         else
             output.println(
-                    "Anmeldung fehlgeschlagen. Prüfe vor dem Export den aktiven Kontext mit"
+                    "Login failed. Before exporting, check the active context with"
                         + " contexts.");
         return Result.CONTINUE;
     }

@@ -51,10 +51,10 @@ final class Documents {
                 String id = new Resource(obj).id();
                 var ns = ((ObjectNode) obj.get("metadata")).remove("namespace");
                 if (ns == null || !project.equals(ns.asText()) || !obj.equals(missing.remove(id)))
-                    throw new IllegalStateException("Abweichung im Kustomize-Build bei " + id);
+                    throw new IllegalStateException("Mismatch in Kustomize build for " + id);
             }
         }
         if (!missing.isEmpty())
-            throw new IllegalStateException("Im Build fehlt " + missing.firstKey());
+            throw new IllegalStateException("Missing from build: " + missing.firstKey());
     }
 }

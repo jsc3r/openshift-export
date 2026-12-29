@@ -61,10 +61,10 @@ final class OpenShiftClient {
         var available =
                 new HashSet<>(new String(discovery, StandardCharsets.UTF_8).lines().toList());
         if (!available.contains(NETWORK))
-            throw new IllegalStateException("NetworkPolicy-API fehlt.");
+            throw new IllegalStateException("NetworkPolicy API is missing.");
         for (String api : TYPES) {
             if (!available.contains(api)) {
-                System.err.println("Hinweis: API nicht verfügbar: " + api);
+                System.err.println("Note: API unavailable: " + api);
                 continue;
             }
             byte[] data;
@@ -72,11 +72,11 @@ final class OpenShiftClient {
                 data = oc("get", api, "-n", project, "-o", "json");
             } catch (IllegalStateException e) {
                 if (!api.equals("secrets")) throw e;
-                System.err.println("Warnung: Secrets nicht lesbar. Keine Secret-Vorlagen.");
+                System.err.println("Warning: Secrets cannot be read. No secret templates will be generated.");
                 continue;
             }
             JsonNode list = Documents.JSON.readTree(data).required("items");
-            if (!list.isArray()) throw new IllegalStateException("Unerwartete Antwort für " + api);
+            if (!list.isArray()) throw new IllegalStateException("Unexpected response for " + api);
             for (var entry : list) {
                 Resource r = new Resource((ObjectNode) entry);
                 if (r.retained()) items.put(r.id(), r);
@@ -97,7 +97,7 @@ final class OpenShiftClient {
             }
             if (resource.kind().equals("Certificate")) readIssuer(resource);
         }
-        // Reihenfolge der Abhängigkeiten: VaultStaticSecret → VaultAuth → VaultConnection → CA.
+        // Dependency order: VaultStaticSecret → VaultAuth → VaultConnection → CA.
         follow(
                 "VaultStaticSecret",
                 "vaultAuthRef",
@@ -137,16 +137,16 @@ final class OpenShiftClient {
         } catch (IllegalStateException e) {
             if (!kind.equals("Secret")) throw e;
             System.err.println(
-                    "Warnung: CA-Secret "
+                    "Warning: CA secret "
                             + project
                             + "/"
                             + name
-                            + " nicht lesbar. Export ohne dieses CA-Bundle.");
+                            + " cannot be read. Exporting without this CA bundle.");
             return;
         }
         Resource result = new Resource(doc);
         if (!result.id().equals(id) || !result.retained())
-            throw new IllegalStateException("Abhängigkeit nicht exportierbar: " + id);
+            throw new IllegalStateException("Cannot export dependency: " + id);
         items.put(id, result);
     }
 }

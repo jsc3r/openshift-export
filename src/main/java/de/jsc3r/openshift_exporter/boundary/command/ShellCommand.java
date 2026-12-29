@@ -29,8 +29,8 @@ public interface ShellCommand {
     }
 
     default void help(PrintWriter out) {
-        out.println("Aufruf: " + usage());
+        out.println("Usage: " + usage());
         out.println(description());
-        if (!example().isEmpty()) out.println("Beispiel: " + example());
+        if (!example().isEmpty()) out.println("Example: " + example());
     }
 }

@@ -31,7 +31,7 @@ public final class ManifestDiff {
                 try {
                     actual = secrets.bundle(live);
                 } catch (Exception invalidBundle) {
-                    changed.put(id, List.of("/data (kein gültiges CA-Bundle)"));
+                    changed.put(id, List.of("/data (invalid CA bundle)"));
                     continue;
                 }
             } else {
@@ -47,7 +47,7 @@ public final class ManifestDiff {
         return new DiffReport(equal, changed, missing, additional, unknown);
     }
 
-    // Nur JSON-Pointer ausgeben. Werte können Passwörter oder private Schlüssel enthalten.
+    // Only output JSON pointers. Values may contain passwords or private keys.
     private void differences(JsonNode local, JsonNode live, String path, List<String> paths) {
         if (local.equals(live)) return;
         if (local.isObject() && live.isObject()) {

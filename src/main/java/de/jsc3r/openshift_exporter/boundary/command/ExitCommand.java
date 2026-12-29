@@ -15,7 +15,7 @@ public final class ExitCommand implements ShellCommand {
 
     @Override
     public String description() {
-        return "Beendet die Shell. Die Anmeldung bleibt bestehen.";
+        return "Exits the shell without logging out.";
     }
 
     @Override

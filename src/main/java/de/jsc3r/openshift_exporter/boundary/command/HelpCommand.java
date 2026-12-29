@@ -16,12 +16,12 @@ record HelpCommand(CommandRegistry registry, PrintWriter output) implements Shel
 
     @Override
     public String usage() {
-        return "help [BEFEHL]";
+        return "help [COMMAND]";
     }
 
     @Override
     public String description() {
-        return "Zeigt alle Befehle oder die Hilfe zu einem Befehl.";
+        return "Lists all commands or shows help for a specific command.";
     }
 
     @Override
@@ -35,7 +35,7 @@ record HelpCommand(CommandRegistry registry, PrintWriter output) implements Shel
         if (args.isEmpty()) {
             for (var command : registry.entries())
                 output.printf("%-32s %s%n", command.usage(), command.description());
-            output.println("Details: help BEFEHL oder BEFEHL --help");
+            output.println("Details: help COMMAND or COMMAND --help");
         } else {
             registry.help(args.getFirst());
         }

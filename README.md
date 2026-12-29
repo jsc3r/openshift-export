@@ -1,19 +1,19 @@
 # OpenShift-Exporter
 
-Mit dem OpenShift-Exporter speicherst du die Manifeste eines OpenShift-Projekts lokal. Du kannst dich direkt in der interaktiven Shell anmelden oder eine bestehende OpenShift-Anmeldung verwenden.
+OpenShift-Exporter saves the manifests of an OpenShift project locally. You can log in directly from the interactive shell or use an existing OpenShift session.
 
-## Voraussetzungen
+## Prerequisites
 
-- Java 25 oder neuer
-- `oc` und `kubectl`, beide im Terminal aufrufbar
-- Leserechte für das gewünschte OpenShift-Projekt
-- Für den Browser-Login eine `oc`-Version mit `--web` und `--auto-open-browser=false` sowie ein Browser auf demselben Rechner
+- Java 25 or later
+- `oc` and `kubectl`, both available on your PATH
+- Read permissions for the target OpenShift project
+- For browser login, a version of `oc` supporting `--web` and `--auto-open-browser=false`, and a browser on the same computer
 
 ## Installation
 
-**Mit fertiger JAR** kopierst du `oc-export.jar` in ein Verzeichnis deiner Wahl und öffnest dort ein Terminal.
+**Using a prebuilt JAR:** Copy `oc-export.jar` into a directory of your choice and open a terminal there.
 
-**Aus dem Quellcode** benötigst du zusätzlich ein JDK ab Version 25 und Maven 3.9 oder neuer. Führe im Verzeichnis der `pom.xml` folgende Befehle aus.
+**Building from source:** You also need JDK 25 or later and Maven 3.9 or later. Run the following commands in the directory containing `pom.xml`.
 
 ```bash
 mvn clean verify
@@ -22,31 +22,31 @@ cp target/oc-export.jar ../oc-export-cli/
 cd ../oc-export-cli
 ```
 
-## Interaktive Shell starten
+## Starting the interactive shell
 
 ```bash
 java -jar oc-export.jar
 ```
 
-Sobald `oc-export>` erscheint, gib die folgenden Befehle direkt in der Shell ein. Wenn du bereits angemeldet bist, kannst du den Login überspringen.
+Once the `oc-export>` prompt appears, enter the following commands directly in the shell. If you are already logged in, you can skip the login step.
 
-### Anmelden
+### Logging in
 
 ```text
 login
 ```
 
-Ohne URL verwendet `login` den API-Server des aktiven Kontexts. Für einen anderen Cluster oder ohne eingerichteten Kontext gib die HTTPS-Adresse der OpenShift-API direkt an.
+Without a URL, `login` uses the API server of the active context. To use a different cluster or if no context is configured, specify the HTTPS address of the OpenShift API directly.
 
 ```text
 login https://api.example.org:6443
 ```
 
-Öffne den angezeigten Anmeldelink im Browser auf demselben Rechner. Nach erfolgreicher Anmeldung erscheint wieder `oc-export>`. Die Anmeldung wird von `oc` in deiner üblichen Kubeconfig gespeichert und kann den aktiven Kontext ändern. Mit `exit` verlässt du die Shell, die Anmeldung bleibt bestehen.
+Open the displayed login link in a browser on the same computer. After a successful login, the `oc-export>` prompt reappears. The login is stored by `oc` in your usual kubeconfig and may change the active context. Use `exit` to leave the shell without logging out.
 
-### Projekt exportieren
+### Exporting a project
 
-Prüfe zuerst Benutzer und Cluster und zeige die verfügbaren Projekte an.
+First, check the current user and cluster and list the available projects.
 
 ```text
 whoami
@@ -54,90 +54,90 @@ whoami --show-server
 projects
 ```
 
-Ersetze `mein-projekt` durch den Projektnamen.
+Replace `my-project` with the project name.
 
 ```text
-export -p mein-projekt
+export -p my-project
 ```
 
-Für einen bestimmten Kontext kannst du die verfügbaren Namen mit `contexts` anzeigen und einen davon für den Export auswählen.
+To use a specific context, list the available contexts with `contexts` and select one for the export.
 
 ```text
 contexts
-export --context mein-kontext --project mein-projekt
+export --context my-context --project my-project
 ```
 
-### Export mit dem Cluster vergleichen
+### Comparing an export with the cluster
 
-Starte die Shell in dem Verzeichnis, das den Ordner `export` enthält. Der Vergleich funktioniert auch mit einem bereits vorhandenen Export. Ein erneuter Export ist dafür nicht nötig.
+Start the shell from the directory containing the `export` folder. The comparison also works with an existing export; you do not need to export the project again.
 
 ```text
 diff
 ```
 
-Ohne Optionen verwendet `diff` das Projekt aus den Manifesten und den aktuell aktiven Kontext. Hast du beim Export einen anderen Kontext angegeben, wähle ihn auch beim Vergleich ausdrücklich aus. Mit `-p` kannst du zusätzlich sicherstellen, dass der Export zum erwarteten Projekt gehört. Bei einer Abweichung bricht der Vergleich vor der Clusterabfrage ab.
+Without options, `diff` uses the project from the manifests and the currently active context. If you specified a different context during the export, explicitly select that context for the comparison as well. Use `-p` to ensure that the export belongs to the expected project. If the project does not match, the comparison stops before querying the cluster.
 
 ```text
-diff -c mein-kontext -p mein-projekt
+diff -c my-context -p my-project
 help diff
 ```
 
-Für den Clusterzugriff wird nur `oc get` verwendet. Bei Änderungen siehst du die betroffenen Feldpfade ohne Werte. Fehlende Ressourcen, zusätzliche Ressourcen und nicht prüfbare Objekte werden getrennt aufgeführt. Für zusätzliche Objekte berücksichtigt der Vergleich die im Export vertretenen, auflistbaren Ressourcentypen. PVCs, Issuer, VaultAuth, VaultConnection und CA-Secrets werden nur anhand der exportierten Namen geprüft. Fehlen Listenrechte, versucht das Programm ebenfalls den Einzelabruf.
+Only `oc get` is used to access the cluster. When changes are detected, the affected field paths are displayed without their values. Missing resources, additional resources and resources that could not be checked are reported separately. To detect additional resources, the comparison considers listable resource types represented in the export. PVCs, Issuer, VaultAuth, VaultConnection and CA secrets are checked only by their exported names. If list permissions are missing, the program also attempts to fetch resources individually.
 
-Verglichen werden die in `export/manifest/kustomization.yaml` eingebundenen Ressourcen nach denselben Bereinigungsregeln wie beim Export. Ein übereinstimmendes Ergebnis garantiert keinen änderungsfreien Apply oder Argo-CD-Sync.
+The resources included in `export/manifest/kustomization.yaml` are compared using the same cleanup rules as the export. A matching result does not guarantee that applying the manifests or syncing with Argo CD will leave the cluster unchanged.
 
-### Abmelden
+### Logging out
 
 ```text
 logout
 ```
 
-Damit meldest du dich im aktiven OpenShift-Kontext ab. Die Shell bleibt geöffnet. Du kannst dich mit `login` erneut anmelden oder mit `exit` die Shell schließen. Ein beim Export mit `-c` gewählter Kontext gilt nur für diesen Export.
+This logs you out of the active OpenShift context. The shell remains open. Use `login` to log in again or `exit` to close the shell. A context selected with `-c` during an export applies only to that export.
 
-### Befehlsübersicht
+### Command reference
 
-| Aufruf | Beschreibung |
+| Usage | Description |
 | --- | --- |
-| `login [URL]` | Browser-Anmeldung am aktiven Cluster oder an der angegebenen API-Adresse |
-| `logout` | Im aktiven OpenShift-Kontext abmelden und die Shell geöffnet lassen |
-| `whoami` | Angemeldeten Benutzer anzeigen |
-| `whoami --show-server` | Aktuelle API-Adresse anzeigen |
-| `projects` | Verfügbare Projekte auflisten |
-| `project` | Aktuelles Projekt anzeigen |
-| `contexts` | Kontexte auflisten und aktiven Kontext anzeigen |
-| `export -p PROJEKT [-c KONTEXT]` | Manifeste exportieren und prüfen |
-| `diff [-c KONTEXT] [-p PROJEKT]` | Vorhandenen Export mit dem Cluster vergleichen |
-| `help [BEFEHL]` | Übersicht oder Details zu einem Befehl anzeigen |
-| `exit` | Shell beenden, Anmeldung beibehalten |
+| `login [URL]` | Log in via a browser to the active cluster or the specified API address |
+| `logout` | Log out of the active OpenShift context and keep the shell open |
+| `whoami` | Show the logged-in user |
+| `whoami --show-server` | Show the current API address |
+| `projects` | List available projects |
+| `project` | Show the current project |
+| `contexts` | List contexts and indicate the active context |
+| `export -p PROJECT [-c CONTEXT]` | Export and verify manifests |
+| `diff [-c CONTEXT] [-p PROJECT]` | Compare an existing export with the cluster |
+| `help [COMMAND]` | Show available commands or details for a specific command |
+| `exit` | Exit the shell without logging out |
 
-Für jeden Befehl gibt es eine eigene Hilfe. Zum Beispiel liefern `help logout`, `logout --help` und `logout -h` dieselbe Beschreibung. Mit `help export` siehst du alle Exportoptionen.
+Each command has its own help. For example, `help logout`, `logout --help` and `logout -h` display the same description. Use `help export` to view all export options.
 
-## Direktaufruf ohne Shell
+## Running commands without the shell
 
-Bei bestehender Anmeldung genügt einer der beiden Aufrufe im normalen Terminal.
+If you are already logged in, run either of the following commands directly in your terminal.
 
 ```bash
-java -jar oc-export.jar -p mein-projekt
-java -jar oc-export.jar -c mein-kontext -p mein-projekt
+java -jar oc-export.jar -p my-project
+java -jar oc-export.jar -c my-context -p my-project
 ```
 
-Der Vergleich kann auch direkt im Terminal aufgerufen werden.
+You can also run the comparison directly from the terminal.
 
 ```bash
 java -jar oc-export.jar diff
-java -jar oc-export.jar diff --context mein-kontext --project mein-projekt
+java -jar oc-export.jar diff --context my-context --project my-project
 ```
 
-Der direkte Vergleich liefert Exit-Code `0` bei Übereinstimmung, `1` bei Unterschieden und `2` bei Fehlern oder ungeprüften Ressourcen.
+The direct comparison returns exit code `0` for a match, `1` for differences and `2` for errors or unchecked resources.
 
-## Ausgabe und erneuter Export
+## Output and subsequent exports
 
-Die geprüften Manifeste liegen unter `./export/manifest/` im Verzeichnis, aus dem du die JAR gestartet hast. **Ein vorhandener Ordner `export` wird nicht überschrieben.** Für einen weiteren Export kannst du den bisherigen Ordner umbenennen oder die Shell in einem neuen Verzeichnis starten.
+The verified manifests are stored in `./export/manifest/` relative to the directory from which you launched the JAR. **An existing `export` directory will not be overwritten.** To export again, rename the existing directory or launch the shell from a new directory.
 
 ```bash
-mkdir zweiter-export
-cd zweiter-export
+mkdir second-export
+cd second-export
 java -jar ../oc-export.jar
 ```
 
-Prüfe die exportierten Dateien vor der Weitergabe oder einem Git-Commit auf vertrauliche Daten.
+Review the exported files for sensitive data before sharing them or committing them to Git.

@@ -23,6 +23,6 @@ class CommandsTest {
                 assertThrows(
                         IllegalStateException.class,
                         () -> Commands.run(List.of("/bin/sleep", "10"), "test", Duration.ZERO));
-        assertEquals("Zeitüberschreitung bei test", error.getMessage());
+        assertEquals("Timeout while running test", error.getMessage());
     }
 }

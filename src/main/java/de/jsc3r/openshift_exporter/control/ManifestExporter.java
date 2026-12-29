@@ -29,7 +29,7 @@ public final class ManifestExporter {
         Map<String, ObjectNode> expected = new TreeMap<>();
         for (var r : items) {
             if (!project.equals(r.meta().path("namespace").asText(project)))
-                throw new IllegalStateException("Fremdes Projekt bei " + r.id());
+                throw new IllegalStateException("Unexpected project for " + r.id());
             String group = groups.group(r);
             ObjectNode doc;
             if (r.kind().equals("Secret")) {
@@ -43,13 +43,13 @@ public final class ManifestExporter {
                 doc = secrets.bundle(r);
             } else doc = cleaner.clean(r);
             if (expected.putIfAbsent(r.id(), doc) != null)
-                throw new IllegalStateException("Doppelte Ressource: " + r.id());
+                throw new IllegalStateException("Duplicate resource: " + r.id());
             if (Set.of("VaultAuth", "VaultConnection", "Issuer", "Secret").contains(r.kind()))
                 group = ComponentResolver.SHARED;
             String stem = fileStem(r, group, deployments.contains(group));
             files.computeIfAbsent(group + "/" + stem + ".yaml", _ -> new ArrayList<>()).add(doc);
         }
-        if (expected.isEmpty()) throw new IllegalStateException("Keine Ressourcen gefunden.");
+        if (expected.isEmpty()) throw new IllegalStateException("No resources found.");
         addKustomization(files, output);
         return new ExportPlan(output, expected);
     }

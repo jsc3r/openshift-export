@@ -35,7 +35,7 @@ final class ExportShell {
                         return oc.run(command) == 0;
                     } catch (IOException e) {
                         output.println(
-                                "oc konnte nicht gestartet werden. Prüfe die Installation und den"
+                                "oc could not be started. Check the installation and"
                                     + " PATH.");
                         return false;
                     }
@@ -73,7 +73,7 @@ final class ExportShell {
             run();
             return 0;
         } catch (IOException | IOError e) {
-            output.println("Eingabe konnte nicht gelesen werden.");
+            output.println("Unable to read input.");
             return 1;
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -81,7 +81,7 @@ final class ExportShell {
         }
     }
 
-    // Browser-Login und logout erben das Terminal, ohne Token in der Shell zu speichern.
+    // Browser login and logout inherit the terminal without storing tokens in the shell.
     private static int runOc(List<String> args) throws IOException, InterruptedException {
         var process = new ProcessBuilder(args).inheritIO().start();
         try {
@@ -101,13 +101,13 @@ final class ExportShell {
                                 "--minify",
                                 "-o",
                                 "jsonpath={.clusters[0].cluster.server}"),
-                        "Aktiven API-Server ermitteln");
+                        "Determine the active API server");
         return new String(response, java.nio.charset.StandardCharsets.UTF_8).strip();
     }
 
     void run() throws IOException, InterruptedException {
-        output.println("OpenShift-Exporter | help für Befehle, exit zum Beenden");
-        output.println("Anmelden mit login [URL] oder direkt export -p PROJEKT ausführen.");
+        output.println("OpenShift-Exporter | help for commands, exit to quit");
+        output.println("Log in with login [URL] or run export -p PROJECT directly.");
         while (true) {
             String line = input.read("oc-export> ");
             if (line == null || registry.execute(line) == ShellCommand.Result.EXIT) return;

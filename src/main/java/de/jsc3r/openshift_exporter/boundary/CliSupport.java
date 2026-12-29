@@ -15,15 +15,15 @@ final class CliSupport {
 
     static CommandLine.IExecutionExceptionHandler errorHandler(String operation, int exitCode) {
         return (error, command, _) -> {
-            // Parserfehler können Inhalte aus Secrets enthalten.
+            // Parser errors may contain secret data.
             String message =
                     error instanceof IllegalStateException
                             ? error.getMessage()
                             : operation
-                                    + " fehlgeschlagen ("
+                                    + " failed ("
                                     + error.getClass().getSimpleName()
                                     + ").";
-            command.getErr().println("Fehler: " + message);
+            command.getErr().println("Error: " + message);
             return exitCode;
         };
     }

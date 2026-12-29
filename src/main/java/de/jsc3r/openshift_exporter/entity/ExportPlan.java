@@ -5,5 +5,5 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.List;
 import java.util.Map;
 
-/** Relative Dateinamen mit YAML-Dokumenten und Sollzustand für den Kustomize-Abgleich. */
+/** Relative file names with YAML documents and the expected state for Kustomize verification. */
 public record ExportPlan(Map<String, List<ObjectNode>> files, Map<String, ObjectNode> expected) {}

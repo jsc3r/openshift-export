@@ -21,7 +21,7 @@ class PackagedJarIT {
         String java = Path.of(System.getProperty("java.home"), "bin", "java").toString();
         String help =
                 new String(
-                        Commands.run(List.of(java, "-jar", jar.toString(), "--help"), "JAR-Start"));
+                        Commands.run(List.of(java, "-jar", jar.toString(), "--help"), "JAR launch"));
         assertTrue(help.contains("--project"));
         assertTrue(help.contains("--context"));
     }
